@@ -11,6 +11,7 @@ import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKILLS_DIR = REPO_ROOT / "skills"
+RULES_DIR = REPO_ROOT / "rules"
 README_PATH = REPO_ROOT / "README.md"
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 
@@ -105,7 +106,23 @@ def main() -> int:
 
         skill_names.append(name)
 
-    # 2. Check README.md links & Skills table sync
+    # 1b. Validate optional rules/*.md
+    rule_names: list[str] = []
+    if RULES_DIR.is_dir():
+        for rule_md in sorted(RULES_DIR.glob("*.md")):
+            rname = rule_md.name
+            fm = parse_frontmatter(rule_md.read_text(encoding="utf-8"))
+            if fm is None:
+                errors.append(f"[frontmatter] rules/{rname} missing YAML frontmatter")
+            else:
+                if not fm.get("trigger"):
+                    errors.append(f"[frontmatter] rules/{rname} missing trigger")
+                if not fm.get("description"):
+                    errors.append(f"[frontmatter] rules/{rname} missing non-empty description")
+            check_relative_links(rule_md, errors)
+            rule_names.append(rname)
+
+    # 2. Check README.md links & Skills/Rules table sync
     if not README_PATH.is_file():
         errors.append("[readme] README.md not found")
     else:
@@ -117,6 +134,12 @@ def main() -> int:
             errors.append(f"[readme-sync] skill '{missing}' exists under skills/ but is not linked in README.md")
         for stale in sorted(listed - actual):
             errors.append(f"[readme-sync] skill '{stale}' is linked in README.md but missing under skills/")
+        listed_rules = set(re.findall(r"\./rules/([A-Za-z0-9_.-]+\.md)", readme_text))
+        actual_rules = set(rule_names)
+        for missing in sorted(actual_rules - listed_rules):
+            errors.append(f"[readme-sync] rule '{missing}' exists under rules/ but is not linked in README.md")
+        for stale in sorted(listed_rules - actual_rules):
+            errors.append(f"[readme-sync] rule '{stale}' is linked in README.md but missing under rules/")
 
     # 3. Check shell scripts are executable and pass `bash -n`
     if SCRIPTS_DIR.is_dir():
@@ -151,7 +174,10 @@ def main() -> int:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
-    print(f"Validation PASSED: {len(skill_names)} skill(s) checked ({', '.join(skill_names)}).")
+    print(
+        f"Validation PASSED: {len(skill_names)} skill(s) ({', '.join(skill_names)}), "
+        f"{len(rule_names)} rule(s) ({', '.join(rule_names) or 'none'})."
+    )
     return 0
 
 

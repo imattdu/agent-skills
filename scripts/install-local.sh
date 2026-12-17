@@ -3,11 +3,14 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILLS_SRC="${REPO_ROOT}/skills"
+RULES_SRC="${REPO_ROOT}/rules"
 TARGETS=()
 SELECTED_SKILLS=()
 MODE="symlink"
 FORCE=0
 LIST_ONLY=0
+WITH_RULES=0
+RULES_TARGET="${HOME}/.gemini/config/rules"
 
 usage() {
   cat <<'EOF'
@@ -17,14 +20,16 @@ Installs skills under ./skills/<name> (containing SKILL.md) into one or more
 local agent skills directories (default: ~/.gemini/config/skills via symlink).
 
 Options:
-  --skill <name>  Install only the specified skill (repeatable; default: all)
-  --list          List available skills in this repository and exit
-  --target <dir>  Destination skills directory (repeatable; e.g. ~/.codex/skills)
-  --all           Install into both Antigravity (~/.gemini/config/skills)
-                  and Codex (~/.codex/skills)
-  --copy          Copy skill directories instead of symlinking
-  --force         Replace existing non-symlink directories (backs up with .bak)
-  -h, --help      Show this help message
+  --skill <name>       Install only the specified skill (repeatable; default: all)
+  --list               List available skills (and rules) in this repository and exit
+  --target <dir>       Destination skills directory (repeatable; e.g. ~/.codex/skills)
+  --all                Install skills into both Antigravity (~/.gemini/config/skills)
+                       and Codex (~/.codex/skills)
+  --with-rules         Also install ./rules/*.md into ~/.gemini/config/rules
+  --rules-target <dir> Custom destination directory for --with-rules
+  --copy               Copy files/directories instead of symlinking
+  --force              Replace existing non-symlink targets (backs up with .bak)
+  -h, --help           Show this help message
 EOF
 }
 
@@ -45,6 +50,15 @@ while [[ $# -gt 0 ]]; do
     --all)
       TARGETS+=("${HOME}/.gemini/config/skills" "${HOME}/.codex/skills")
       shift
+      ;;
+    --with-rules)
+      WITH_RULES=1
+      shift
+      ;;
+    --rules-target)
+      WITH_RULES=1
+      RULES_TARGET="$2"
+      shift 2
       ;;
     --copy)
       MODE="copy"
@@ -73,8 +87,21 @@ list_available_skills() {
   done
 }
 
+list_available_rules() {
+  [[ -d "${RULES_SRC}" ]] || return 0
+  for rule_file in "${RULES_SRC}"/*.md; do
+    [[ -f "${rule_file}" ]] || continue
+    basename "${rule_file}"
+  done
+}
+
 if [[ "${LIST_ONLY}" -eq 1 ]]; then
-  list_available_skills
+  echo "Skills:"
+  list_available_skills | sed 's/^/  - /'
+  if [[ -d "${RULES_SRC}" ]]; then
+    echo "Rules:"
+    list_available_rules | sed 's/^/  - /'
+  fi
   exit 0
 fi
 
@@ -101,6 +128,53 @@ if [[ ${#TARGETS[@]} -eq 0 ]]; then
   TARGETS=("${HOME}/.gemini/config/skills")
 fi
 
+install_item() {
+  local src="$1"
+  local dest="$2"
+  local label="$3"
+
+  if [[ "${MODE}" == "copy" ]]; then
+    if [[ -L "${dest}" ]]; then
+      rm -f "${dest}"
+    elif [[ -e "${dest}" ]]; then
+      if [[ "${FORCE}" -eq 1 ]]; then
+        rm -rf "${dest}"
+      else
+        echo "[skip]    ${dest} already exists (re-run with --copy --force to overwrite)" >&2
+        return 1
+      fi
+    fi
+    cp -R "${src}" "${dest}"
+    echo "[copied]  ${label} -> ${dest}"
+    return 0
+  fi
+
+  if [[ -L "${dest}" ]]; then
+    local current_target
+    current_target="$(readlink "${dest}")"
+    if [[ "${current_target}" == "${src}" ]]; then
+      echo "[ok]      ${label} -> ${src}"
+    else
+      ln -sfn "${src}" "${dest}"
+      echo "[updated] ${label} -> ${src}"
+    fi
+  elif [[ -e "${dest}" ]]; then
+    if [[ "${FORCE}" -eq 1 ]]; then
+      local backup="${dest}.bak.$(date +%Y%m%d%H%M%S)"
+      mv "${dest}" "${backup}"
+      ln -s "${src}" "${dest}"
+      echo "[linked]  ${label} -> ${src} (backed up existing to ${backup})"
+    else
+      echo "[skip]    ${dest} already exists and is not a symlink (re-run with --force to replace)" >&2
+      return 1
+    fi
+  else
+    ln -s "${src}" "${dest}"
+    echo "[linked]  ${label} -> ${src}"
+  fi
+  return 0
+}
+
 install_into_target() {
   local target_dir="$1"
   mkdir -p "${target_dir}"
@@ -109,54 +183,33 @@ install_into_target() {
   for skill_dir in "${SKILL_DIRS[@]}"; do
     local skill_name
     skill_name="$(basename "${skill_dir}")"
-    local dest="${target_dir}/${skill_name}"
-
-    if [[ "${MODE}" == "copy" ]]; then
-      if [[ -L "${dest}" ]]; then
-        rm -f "${dest}"
-      elif [[ -e "${dest}" ]]; then
-        if [[ "${FORCE}" -eq 1 ]]; then
-          rm -rf "${dest}"
-        else
-          echo "[skip]    ${dest} already exists (re-run with --copy --force to overwrite)" >&2
-          continue
-        fi
-      fi
-      cp -R "${skill_dir}" "${dest}"
-      echo "[copied]  ${skill_name} -> ${dest}"
+    if install_item "${skill_dir}" "${target_dir}/${skill_name}" "${skill_name}"; then
       count=$((count + 1))
-      continue
     fi
-
-    if [[ -L "${dest}" ]]; then
-      local current_target
-      current_target="$(readlink "${dest}")"
-      if [[ "${current_target}" == "${skill_dir}" ]]; then
-        echo "[ok]      ${skill_name} -> ${skill_dir}"
-      else
-        ln -sfn "${skill_dir}" "${dest}"
-        echo "[updated] ${skill_name} -> ${skill_dir}"
-      fi
-    elif [[ -e "${dest}" ]]; then
-      if [[ "${FORCE}" -eq 1 ]]; then
-        local backup="${dest}.bak.$(date +%Y%m%d%H%M%S)"
-        mv "${dest}" "${backup}"
-        ln -s "${skill_dir}" "${dest}"
-        echo "[linked]  ${skill_name} -> ${skill_dir} (backed up existing to ${backup})"
-      else
-        echo "[skip]    ${dest} already exists and is not a symlink (re-run with --force to replace)" >&2
-        continue
-      fi
-    else
-      ln -s "${skill_dir}" "${dest}"
-      echo "[linked]  ${skill_name} -> ${skill_dir}"
-    fi
-    count=$((count + 1))
   done
 
   echo "Done (${MODE}). Processed ${count} skill(s) into ${target_dir}."
 }
 
+install_rules() {
+  [[ -d "${RULES_SRC}" ]] || return 0
+  mkdir -p "${RULES_TARGET}"
+  local count=0
+  for rule_file in "${RULES_SRC}"/*.md; do
+    [[ -f "${rule_file}" ]] || continue
+    local rule_name
+    rule_name="$(basename "${rule_file}")"
+    if install_item "${rule_file}" "${RULES_TARGET}/${rule_name}" "rule:${rule_name}"; then
+      count=$((count + 1))
+    fi
+  done
+  echo "Done (${MODE}). Processed ${count} rule(s) into ${RULES_TARGET}."
+}
+
 for t in "${TARGETS[@]}"; do
   install_into_target "${t}"
 done
+
+if [[ "${WITH_RULES}" -eq 1 ]]; then
+  install_rules
+fi
