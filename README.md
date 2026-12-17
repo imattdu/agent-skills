@@ -24,7 +24,7 @@ agent-skills/
 | `handoff` | 长会话重启或阶段切换时生成 30–60 行高信噪比交接摘要（目标、已定决策、关键文件、未验证项与下一步） | [`skills/handoff/SKILL.md`](./skills/handoff/SKILL.md) |
 | `web-ui-design` | 网页界面、前端页面、HTML 原型、后台仪表盘与文档站的视觉审美约束、Design Tokens 及双视口真浏览器截图验收 | [`skills/web-ui-design/SKILL.md`](./skills/web-ui-design/SKILL.md) |
 
-## 本地启用（软链安装）
+## 本地启用（默认软链，单一事实源）
 
 默认软链到 Antigravity 全局配置目录 `~/.gemini/config/skills/`，仓库内修改实时生效：
 
@@ -32,10 +32,18 @@ agent-skills/
 ./scripts/install-local.sh
 ```
 
-如需同步安装到其他 Agent 目录（如 Claude Code）：
+一键同时软链到 **Antigravity + Codex**（`~/.gemini/config/skills` 与 `~/.codex/skills`）：
 
 ```bash
+./scripts/install-local.sh --all
+```
+
+如需单独安装到指定 Agent 目录（如 Codex、Claude Code），或改用复制模式（`--copy`）：
+
+```bash
+./scripts/install-local.sh --target ~/.codex/skills
 ./scripts/install-local.sh --target ~/.claude/skills
+./scripts/install-local.sh --target ~/.codex/skills --copy --force
 ```
 
 ### macOS 配置 `drawio` CLI（供 `drawio` 与 `design-doc` 导出图片）
