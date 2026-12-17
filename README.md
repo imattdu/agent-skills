@@ -7,7 +7,8 @@
 ```text
 agent-skills/
 ├── skills/                  # 存放所有可复用 Skills（每个子目录独立成 Skill）
-│   ├── design-doc/          # 面向团队评审的技术设计方案 / RFC 全流程 Skill
+│   ├── design-doc/          # 面向团队评审的技术设计方案 / RFC 全流程 Skill（联动 drawio 出图）
+│   ├── drawio/              # 官方 draw.io 图表生成与导出 Skill（源自 jgraph/drawio-mcp）
 │   ├── handoff/             # 长会话与阶段交接高信噪比摘要 Skill
 │   └── web-ui-design/       # 网页界面设计审美规范与双视口真浏览器验收 Skill
 └── scripts/
@@ -18,7 +19,8 @@ agent-skills/
 
 | Skill | 适用场景 | 入口文件 |
 | :--- | :--- | :--- |
-| `design-doc` | 技术设计方案 / RFC 的写前收敛、面向评审起草、多角色与无上下文读者盲审、评审意见消化及定稿清理 | [`skills/design-doc/SKILL.md`](./skills/design-doc/SKILL.md) |
+| `design-doc` | 技术设计方案 / RFC 的写前收敛、面向评审起草（联动 `drawio` 产出高清可编辑架构图）、多角色与无上下文读者盲审、评审意见消化及定稿清理 | [`skills/design-doc/SKILL.md`](./skills/design-doc/SKILL.md) |
+| `drawio` | 生成原生 `.drawio` 图表（Mermaid 转换 / XML + ELK 自动排版），支持导出内嵌可编辑源码的 PNG / SVG / PDF 或浏览器预览链接（上游：[jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp)，Apache-2.0） | [`skills/drawio/SKILL.md`](./skills/drawio/SKILL.md) |
 | `handoff` | 长会话重启或阶段切换时生成 30–60 行高信噪比交接摘要（目标、已定决策、关键文件、未验证项与下一步） | [`skills/handoff/SKILL.md`](./skills/handoff/SKILL.md) |
 | `web-ui-design` | 网页界面、前端页面、HTML 原型、后台仪表盘与文档站的视觉审美约束、Design Tokens 及双视口真浏览器截图验收 | [`skills/web-ui-design/SKILL.md`](./skills/web-ui-design/SKILL.md) |
 
@@ -34,6 +36,19 @@ agent-skills/
 
 ```bash
 ./scripts/install-local.sh --target ~/.claude/skills
+```
+
+### macOS 配置 `drawio` CLI（供 `drawio` 与 `design-doc` 导出图片）
+
+安装 [draw.io Desktop](https://github.com/jgraph/drawio-desktop/releases) 后，使用 wrapper 脚本加入 `PATH`（macOS Electron 应用不要直接建软链，否则会报 `Unable to find helper app`）：
+
+```bash
+cat <<'EOF' > ~/.local/bin/drawio
+#!/usr/bin/env bash
+exec /Applications/draw.io.app/Contents/MacOS/draw.io "$@"
+EOF
+chmod +x ~/.local/bin/drawio
+drawio --version
 ```
 
 ## 新增 Skill 约定

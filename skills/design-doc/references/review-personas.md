@@ -23,7 +23,7 @@
 
 | 角色 | 审稿聚焦点 | 典型问题标签 |
 | :--- | :--- | :--- |
-| **`coherence`（逻辑自洽与可读性）** | 目标与方案是否对得上；术语/组件是否先定义后引用；图表与正文契约是否一致；是否写错海拔（过薄或陷入代码细节）；是否存在模糊词或未解释的缩写 | `UNDEFINED_REFERENCE`、`CONTRACT_MISMATCH`、`ALTITUDE_DRIFT`、`THIN_SECTION` |
+| **`coherence`（逻辑自洽与可读性）** | 目标与方案是否对得上；术语/组件是否先定义后引用；draw.io 配图/Mermaid 与正文契约命名是否一致、导出图有无文字裁切或重叠；是否写错海拔（过薄或陷入代码细节）；是否存在模糊词或未解释的缩写 | `UNDEFINED_REFERENCE`、`CONTRACT_MISMATCH`、`DIAGRAM_DEFECT`、`ALTITUDE_DRIFT`、`THIN_SECTION` |
 | **`feasibility`（工程可行性与边界）** | 依赖的代码模块/表结构是否与现状一致；数据迁移、双写与灰度顺序能否落地；幂等、并发竞争、超时降级是否覆盖；**回滚是否真的回得去**（含不可逆变更检查） | `ROLLBACK_GAP`、`CONCURRENCY_RISK`、`COMPATIBILITY_BREAK`、`MIGRATION_ORDER` |
 
 ### 2. 条件激活角色（4 个，按需启用，禁止无脑全开）
