@@ -1,18 +1,16 @@
 ---
 name: handoff
 description: >-
-  Generates a concise, high-signal phase handoff summary (30-60 lines) when a
-  long conversation needs a clean restart or a complex task transitions between
-  phases (e.g., research to implementation, implementation to review/docs).
-  Use when the user asks for a handoff, summary for a new session, or when
-  proactively wrapping up a completed phase to avoid lossy mid-task compaction.
+  当长会话需要干净重启，或复杂任务在不同阶段间交接（如调研转开发、开发转评审/文档）时启用。
+  生成 30–60 行高信噪比的阶段交接摘要，明确目标、已定决策、关键文件、未验证项与下一步动作，
+  避免中途上下文压缩丢失关键状态。
 ---
 
-# Phase Handoff Skill
+# 阶段交接摘要（Phase Handoff）
 
-When wrapping up a phase or preparing to continue in a fresh session, produce a concise **30–60 line** handoff summary with high signal-to-noise ratio. Base every file path, symbol, command, and status strictly on verified tool outputs or files read in this session.
+在阶段收尾或准备新开会话继续任务时，输出一份精简、高信噪比的 **30–60 行**交接摘要。所有文件路径、符号、命令与状态必须严格基于本会话实际读取的文件或工具输出，禁止猜测或脑补。
 
-## Required Structure (5 Sections)
+## 固定结构（5 节）
 
 ```markdown
 ## Handoff: <简短任务标题>
@@ -29,7 +27,7 @@ When wrapping up a phase or preparing to continue in a fresh session, produce a 
 
 ### 4. 当前状态与未验证项（Status & Open Risks）
 - 已通过的检查/测试与未运行的验证项。
-- 当前未提交改动、环境依赖、已知阻塞或待决风险。
+- 涉及 Git 仓库时，附当前分支名与 `git status` 精简摘要；注明未提交改动、环境依赖、已知阻塞或待决风险。
 
 ### 5. 下一步（Next Step）
 1. 新会话可直接执行的第 1 个具体动作。

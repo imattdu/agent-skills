@@ -12,7 +12,8 @@ agent-skills/
 │   ├── handoff/             # 长会话与阶段交接高信噪比摘要 Skill
 │   └── web-ui-design/       # 网页界面设计审美规范与双视口真浏览器验收 Skill
 └── scripts/
-    └── install-local.sh     # 将本仓库的 skills 软链到本地 Agent 配置目录
+    ├── install-local.sh     # 将本仓库的 skills 软链/安装到本地 Agent 配置目录
+    └── validate-skills.py   # 校验 Skill frontmatter、相对链接、README 同步与防泄露扫描
 ```
 
 ## 已收录 Skills
@@ -100,8 +101,17 @@ chmod +x ~/.local/bin/drawio
 drawio --version
 ```
 
-## 新增 Skill 约定
+## 新增与校验约定
 
 1. 在 `skills/<skill-name>/` 下创建小写连字符命名的目录及 `SKILL.md`（必须包含 `name`、`description` 的 YAML frontmatter）。
 2. 主 `SKILL.md` 保持精炼高密度，长模板、审稿清单或风格规范放进同级 `references/` 并用相对路径引用。
-3. 新增后运行 `./scripts/install-local.sh` 建立本地软链，并更新本 `README.md` 索引表。
+3. 新增或修改后运行校验脚本并同步软链：
+   ```bash
+   python3 scripts/validate-skills.py
+   ./scripts/install-local.sh --all
+   ```
+
+## License
+
+- 仓库自研内容与脚本采用 [MIT License](./LICENSE)。
+- 引入的第三方 Skill（如 `skills/drawio` 源自 [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp)）保留各自目录内的原始开源协议与上游来源说明（`LICENSE` / `UPSTREAM.md`）。
