@@ -24,7 +24,35 @@ agent-skills/
 | `handoff` | 长会话重启或阶段切换时生成 30–60 行高信噪比交接摘要（目标、已定决策、关键文件、未验证项与下一步） | [`skills/handoff/SKILL.md`](./skills/handoff/SKILL.md) |
 | `web-ui-design` | 网页界面、前端页面、HTML 原型、后台仪表盘与文档站的视觉审美约束、Design Tokens 及双视口真浏览器截图验收 | [`skills/web-ui-design/SKILL.md`](./skills/web-ui-design/SKILL.md) |
 
-## 本地启用（默认软链，单一事实源）
+## 一句话让 AI Agent 自动安装（推荐）
+
+直接复制下面任一段提示词发给 **Antigravity / Codex / Claude Code** 即可自动拉取仓库、按需安装并完成环境校验：
+
+### 1. 安装全部 Skills（换新电脑 / 首次接入）
+
+```text
+请帮我安装 GitHub 私有仓库 https://github.com/imattdu/agent-skills 里的全部 skills：
+1. 如果 ~/Workspace/agy/agent-skills 不存在就 clone 下来，已存在则 git pull 更新。
+2. 根据你当前所处的 Agent 环境选择对应的全局 skills 目录（Antigravity 用 ~/.gemini/config/skills，Codex 用 ~/.codex/skills，Claude Code 用 ~/.claude/skills；如果本机同时有 Antigravity 和 Codex，直接运行 ./scripts/install-local.sh --all），默认用目录软链接安装。
+3. 如果本机已安装 /Applications/draw.io.app 但尚未配置 drawio CLI，按 README 中的 macOS wrapper 脚本方式配置 ~/.local/bin/drawio 并运行 drawio --version 验证。
+4. 完成后汇报已安装的 skills 列表和验证结果。
+```
+
+### 2. 只安装指定的某几个 Skill（按需挑选）
+
+把下面括号里的名称换成你想装的（如 `design-doc`、`drawio`、`handoff`、`web-ui-design`）：
+
+```text
+请帮我从 https://github.com/imattdu/agent-skills 只安装指定 skills：[design-doc, drawio]：
+1. 如果 ~/Workspace/agy/agent-skills 不存在就 clone 下来，已存在则 git pull 更新。
+2. 运行 ./scripts/install-local.sh --target <当前Agent全局skills目录> --skill design-doc --skill drawio（若需同时装到 Antigravity 和 Codex 则改用 --all）。
+3. 若包含 drawio 或 design-doc 且本机有 /Applications/draw.io.app，顺手检查/配置 ~/.local/bin/drawio wrapper 并验证 drawio --version。
+4. 完成后汇报软链路径与校验结果。
+```
+
+---
+
+## 本地命令行安装（默认软链，单一事实源）
 
 默认软链到 Antigravity 全局配置目录 `~/.gemini/config/skills/`，仓库内修改实时生效：
 
@@ -32,15 +60,19 @@ agent-skills/
 ./scripts/install-local.sh
 ```
 
-一键同时软链到 **Antigravity + Codex**（`~/.gemini/config/skills` 与 `~/.codex/skills`）：
+常用组合：
 
 ```bash
+# 查看仓库里有哪些可安装 Skills
+./scripts/install-local.sh --list
+
+# 一键同时软链到 Antigravity + Codex（~/.gemini/config/skills 与 ~/.codex/skills）
 ./scripts/install-local.sh --all
-```
 
-如需单独安装到指定 Agent 目录（如 Codex、Claude Code），或改用复制模式（`--copy`）：
+# 只安装指定某几个 Skill
+./scripts/install-local.sh --all --skill design-doc --skill drawio
 
-```bash
+# 安装到其他 Agent 目录，或改用复制模式（--copy）
 ./scripts/install-local.sh --target ~/.codex/skills
 ./scripts/install-local.sh --target ~/.claude/skills
 ./scripts/install-local.sh --target ~/.codex/skills --copy --force

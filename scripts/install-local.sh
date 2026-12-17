@@ -4,17 +4,21 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILLS_SRC="${REPO_ROOT}/skills"
 TARGETS=()
+SELECTED_SKILLS=()
 MODE="symlink"
 FORCE=0
+LIST_ONLY=0
 
 usage() {
   cat <<'EOF'
 Usage: ./scripts/install-local.sh [options]
 
-Installs every skill under ./skills/<name> (containing SKILL.md) into one or more
+Installs skills under ./skills/<name> (containing SKILL.md) into one or more
 local agent skills directories (default: ~/.gemini/config/skills via symlink).
 
 Options:
+  --skill <name>  Install only the specified skill (repeatable; default: all)
+  --list          List available skills in this repository and exit
   --target <dir>  Destination skills directory (repeatable; e.g. ~/.codex/skills)
   --all           Install into both Antigravity (~/.gemini/config/skills)
                   and Codex (~/.codex/skills)
@@ -26,6 +30,14 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --skill)
+      SELECTED_SKILLS+=("$2")
+      shift 2
+      ;;
+    --list)
+      LIST_ONLY=1
+      shift
+      ;;
     --target)
       TARGETS+=("$2")
       shift 2
@@ -54,6 +66,37 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+list_available_skills() {
+  for skill_dir in "${SKILLS_SRC}"/*; do
+    [[ -d "${skill_dir}" && -f "${skill_dir}/SKILL.md" ]] || continue
+    basename "${skill_dir}"
+  done
+}
+
+if [[ "${LIST_ONLY}" -eq 1 ]]; then
+  list_available_skills
+  exit 0
+fi
+
+# Build final list of skill directories to install
+SKILL_DIRS=()
+if [[ ${#SELECTED_SKILLS[@]} -eq 0 ]]; then
+  for skill_dir in "${SKILLS_SRC}"/*; do
+    [[ -d "${skill_dir}" && -f "${skill_dir}/SKILL.md" ]] || continue
+    SKILL_DIRS+=("${skill_dir}")
+  done
+else
+  for name in "${SELECTED_SKILLS[@]}"; do
+    candidate="${SKILLS_SRC}/${name}"
+    if [[ ! -d "${candidate}" || ! -f "${candidate}/SKILL.md" ]]; then
+      echo "Error: skill '${name}' not found under ${SKILLS_SRC}." >&2
+      echo "Available skills: $(list_available_skills | tr '\n' ' ')" >&2
+      exit 1
+    fi
+    SKILL_DIRS+=("${candidate}")
+  done
+fi
+
 if [[ ${#TARGETS[@]} -eq 0 ]]; then
   TARGETS=("${HOME}/.gemini/config/skills")
 fi
@@ -63,8 +106,7 @@ install_into_target() {
   mkdir -p "${target_dir}"
 
   local count=0
-  for skill_dir in "${SKILLS_SRC}"/*; do
-    [[ -d "${skill_dir}" && -f "${skill_dir}/SKILL.md" ]] || continue
+  for skill_dir in "${SKILL_DIRS[@]}"; do
     local skill_name
     skill_name="$(basename "${skill_dir}")"
     local dest="${target_dir}/${skill_name}"
