@@ -28,25 +28,34 @@ agent-skills/
 
 直接复制下面任一段提示词发给 **Antigravity / Codex / Claude Code** 即可自动拉取仓库、按需安装并完成环境校验：
 
-### 1. 安装全部 Skills（换新电脑 / 首次接入）
+### 1. 安装全部 Skills（首次安装 / 日常更新）
 
 ```text
-请帮我安装 GitHub 私有仓库 https://github.com/imattdu/agent-skills 里的全部 skills：
-1. 如果 ~/Workspace/agy/agent-skills 不存在就 clone 下来，已存在则 git pull 更新。
-2. 根据你当前所处的 Agent 环境选择对应的全局 skills 目录（Antigravity 用 ~/.gemini/config/skills，Codex 用 ~/.codex/skills，Claude Code 用 ~/.claude/skills；如果本机同时有 Antigravity 和 Codex，直接运行 ./scripts/install-local.sh --all），默认用目录软链接安装。
-3. 如果本机已安装 /Applications/draw.io.app 但尚未配置 drawio CLI，按 README 中的 macOS wrapper 脚本方式配置 ~/.local/bin/drawio 并运行 drawio --version 验证。
-4. 完成后汇报已安装的 skills 列表和验证结果。
+请帮我从 https://github.com/imattdu/agent-skills 安装或更新全部 skills：
+1. 若 ~/.agent-skills 已存在则 git pull 更新，否则 clone 到该目录
+   （若本机已有该仓库的其他本地路径，优先复用并 pull）。
+2. 阅读仓库 README.md，用目录软链安装全部 skills 到当前 Agent 目录
+   （若本机同时安装了其他 Agent，完成后可询问我是否同步安装）。
+   遇到已存在的同名非软链目录请先询问，不要直接覆盖。
+3. 检查 drawio --version 是否可用：
+   - 不可用时，macOS 下如缺少 /Applications/draw.io.app，
+     先征求同意后用 brew install --cask drawio 安装；
+   - 按 README 方式配置 ~/.local/bin/drawio wrapper 并验证版本。
+4. 完成后汇报已安装的 skills、软链路径与 drawio 校验结果。
 ```
 
-### 2. 只安装指定的某几个 Skill（按需挑选）
-
-把下面括号里的名称换成你想装的（如 `design-doc`、`drawio`、`handoff`、`web-ui-design`）：
+### 2. 只安装指定的某几个 Skill（只需改第 1 行）
 
 ```text
-请帮我从 https://github.com/imattdu/agent-skills 只安装指定 skills：[design-doc, drawio]：
-1. 如果 ~/Workspace/agy/agent-skills 不存在就 clone 下来，已存在则 git pull 更新。
-2. 运行 ./scripts/install-local.sh --target <当前Agent全局skills目录> --skill design-doc --skill drawio（若需同时装到 Antigravity 和 Codex 则改用 --all）。
-3. 若包含 drawio 或 design-doc 且本机有 /Applications/draw.io.app，顺手检查/配置 ~/.local/bin/drawio wrapper 并验证 drawio --version。
+请从 https://github.com/imattdu/agent-skills 只安装这些 skills：design-doc, drawio
+（可按需增删；不确定名称可先运行 ./scripts/install-local.sh --list）
+
+执行要求：
+1. 确保仓库已 clone 到 ~/.agent-skills 且为最新（已有其他本地路径则复用）。
+2. 阅读 README.md，仅对上面列出的 skills 传 --skill 参数软链到当前 Agent 目录；
+   不覆盖已有的同名非软链目录。
+3. 仅当本次包含 drawio 或 design-doc 时，检查并配置 drawio CLI
+   （macOS 缺客户端时先征求同意再 brew 安装，再配 wrapper 验证版本）。
 4. 完成后汇报软链路径与校验结果。
 ```
 
