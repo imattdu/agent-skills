@@ -24,7 +24,7 @@ agent-skills/
 
 | Skill | 适用场景 | 入口文件 |
 | :--- | :--- | :--- |
-| `agents-md` | 为项目创建、瘦身更新或补录踩坑到根目录/子目录 `AGENTS.md`（及 `CLAUDE.md`）：只留高密度命令、红线、Gotchas 与条件指针，严控 60–120 行 | [`skills/agents-md/SKILL.md`](./skills/agents-md/SKILL.md) |
+| `agents-md` | 为项目创建、瘦身更新或补录踩坑到根目录/子目录 `AGENTS.md`（及 `CLAUDE.md`）：最多 3 章节、目标 30–80 行，只留实测命令、环境红线、测试/架构 Gotchas 与条件指针 | [`skills/agents-md/SKILL.md`](./skills/agents-md/SKILL.md) |
 | `api-doc` | 后端 API 接口文档的源码逆向提取、前后端联调契约编写、破坏性变更与接口评审，以及按需导出 OpenAPI 3.1 | [`skills/api-doc/SKILL.md`](./skills/api-doc/SKILL.md) |
 | `design-doc` | 面向研发团队评审的 S / M / L 三档设计方案与 RFC 全流程：第一屏亮改前/改后与核心设计、联动 `drawio` 出图自检、分级预审及评审意见反盲从消化 | [`skills/design-doc/SKILL.md`](./skills/design-doc/SKILL.md) |
 | `drawio` | 生成原生 `.drawio` 图表（Mermaid 转换 / XML + ELK 自动排版），支持导出内嵌可编辑源码的 PNG / SVG / PDF 或浏览器预览链接（上游：[jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp)，Apache-2.0） | [`skills/drawio/SKILL.md`](./skills/drawio/SKILL.md) |
