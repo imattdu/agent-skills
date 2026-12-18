@@ -39,40 +39,38 @@ agent-skills/
 
 直接复制下面任一段提示词发给 **Antigravity / Codex / Claude Code** 即可自动拉取仓库、按需安装并完成环境校验：
 
-### 1. 安装全部 Skills + 开发规范 Rule（首次安装 / 日常更新）
+### 1. 安装全部 Skills + Rules（首次安装 / 日常更新）
 
 ```text
-请帮我从 https://github.com/imattdu/agent-skills 安装或更新全部 skills 与 rules：
-1. 若 ~/.agent-skills 已存在则 git pull 更新，否则 clone 到该目录
-   （若本机已有该仓库的其他本地路径，优先复用并 pull）。
-2. 阅读仓库 README.md，用目录软链安装全部 skills 到当前 Agent 目录
-   （若本机同时安装了其他 Agent，完成后可询问我是否同步安装）。
-   遇到已存在的同名非软链目录请先询问，不要直接覆盖。
-3. 同步安装 rules/dev-workflow.md：
-   - Antigravity 环境：传 --with-rules 软链到 ~/.gemini/config/rules/；
-   - Codex / Claude Code 环境：将其正文（去掉 YAML frontmatter）
-     合并到 ~/.codex/AGENTS.md 或 ~/.claude/CLAUDE.md（保留原有内容不覆盖）。
-4. 检查 drawio --version 是否可用：
-   - 不可用时，macOS 下如缺少 /Applications/draw.io.app，
-     先征求同意后用 brew install --cask drawio 安装；
-   - 按 README 方式配置 ~/.local/bin/drawio wrapper 并验证版本。
-5. 完成后汇报已安装的 skills、rules 状态与 drawio 校验结果。
-```
-
-### 2. 只安装指定的某几个 Skill（只需改第 1 行）
-
-```text
-请从 https://github.com/imattdu/agent-skills 只安装这些 skills：design-doc, drawio
-（可按需增删；如需同时配置开发规范可加上 rules/dev-workflow.md；
-不确定名称可先运行 ./scripts/install-local.sh --list）
+请从 https://github.com/imattdu/agent-skills 安装或更新全部 skills 与 rules：
 
 执行要求：
-1. 确保仓库已 clone 到 ~/.agent-skills 且为最新（已有其他本地路径则复用）。
-2. 阅读 README.md，仅对上面列出的 skills 传 --skill 参数软链到当前 Agent 目录；
-   若包含 dev-workflow.md，按 README 对应方式配置规则；不覆盖已有本地内容。
-3. 仅当本次包含 drawio 或 design-doc 时，检查并配置 drawio CLI
-   （macOS 缺客户端时先征求同意再 brew 安装，再配 wrapper 验证版本）。
-4. 完成后汇报软链路径与校验结果。
+1. 若当前工作区或已有软链已指向该仓库本地路径则复用，否则默认使用 ~/.agent-skills（不要全盘搜索）；不存在则 clone，已存在则用 git pull --ff-only 更新（若有未提交改动或不在默认分支，先暂停询问）。
+2. 阅读仓库 README.md，按文档方式以目录软链安装全部 skills 到当前 Agent 目录；遇到已存在的同名非软链目录先询问，不要直接覆盖（若本机装有其他 Agent，完成后可询问我是否同步）。
+3. 按 README.md 同步安装 rules：Antigravity 走软链；Codex / Claude Code 按 README 说明去掉 YAML frontmatter 合并到 AGENTS.md / CLAUDE.md，保留原有内容不覆盖，已有旧版区块则原地替换更新（勿重复追加）。
+4. 检查 drawio --version（若 ~/.local/bin 不在 PATH，改查 ~/.local/bin/drawio --version 并提示我配置 PATH，勿擅自修改 shell 配置文件）：
+   - 不可用时，macOS 若缺客户端先征求同意再通过 brew 安装，再按 README 配置 wrapper 并验证；
+   - 非 macOS 仅汇报缺失与安装建议，不自动安装。
+5. 完成后汇报已安装的 skills 软链路径、rules 状态与 drawio 校验结果。
+```
+
+### 2. 只安装指定的 Skills / Rules（只需改顶部清单）
+
+> 提示：按需增删 `skills` / `rules` 名称，不装规则可将 `rules` 改为「无」或删掉该行；不确定可选名称，直接把顶部三行替换为「请从 https://github.com/imattdu/agent-skills 先列出可选 skills 与 rules 再问我装哪些」。
+
+```text
+请从 https://github.com/imattdu/agent-skills 仅安装以下内容：
+- skills：design-doc, drawio
+- rules：dev-workflow
+
+执行要求：
+1. 若当前工作区或已有软链已指向该仓库本地路径则复用，否则默认使用 ~/.agent-skills（不要全盘搜索）；不存在则 clone，已存在则用 git pull --ff-only 更新（若有未提交改动或不在默认分支，先暂停询问）。
+2. 阅读仓库 README.md，仅对上面列出的 skills 按文档方式以目录软链安装到当前 Agent 目录；遇到已存在的同名非软链目录先询问，不要直接覆盖（若本机装有其他 Agent，完成后可询问我是否同步）。
+3. 若上面指定了 rules（非空且非「无」），按 README.md 仅安装对应 rules：Antigravity 走软链；Codex / Claude Code 去掉 YAML frontmatter 合并到 AGENTS.md / CLAUDE.md，保留原有内容不覆盖，已有旧版区块则原地替换更新（勿重复追加）。
+4. 仅当本次包含 drawio 或 design-doc 时，检查 drawio --version（若 ~/.local/bin 不在 PATH，改查 ~/.local/bin/drawio --version 并提示我配置 PATH，勿擅自修改 shell 配置文件）：
+   - 不可用时，macOS 若缺客户端先征求同意再通过 brew 安装，再按 README 配置 wrapper 并验证；
+   - 非 macOS 仅汇报缺失与安装建议，不自动安装。
+5. 完成后汇报已安装的 skills 软链路径、rules 状态与校验结果。
 ```
 
 ---
