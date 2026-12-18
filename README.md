@@ -22,7 +22,7 @@ agent-skills/
 
 | Skill | 适用场景 | 入口文件 |
 | :--- | :--- | :--- |
-| `design-doc` | 技术设计方案 / RFC 的写前收敛、面向评审起草（联动 `drawio` 产出高清可编辑架构图）、多角色与无上下文读者盲审、评审意见消化及定稿清理 | [`skills/design-doc/SKILL.md`](./skills/design-doc/SKILL.md) |
+| `design-doc` | 面向研发团队评审的 S / M / L 三档设计方案与 RFC 全流程：第一屏亮改前/改后与核心设计、联动 `drawio` 出图自检、分级预审及评审意见反盲从消化 | [`skills/design-doc/SKILL.md`](./skills/design-doc/SKILL.md) |
 | `drawio` | 生成原生 `.drawio` 图表（Mermaid 转换 / XML + ELK 自动排版），支持导出内嵌可编辑源码的 PNG / SVG / PDF 或浏览器预览链接（上游：[jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp)，Apache-2.0） | [`skills/drawio/SKILL.md`](./skills/drawio/SKILL.md) |
 | `handoff` | 长会话重启或阶段切换时生成 30–60 行高信噪比交接摘要（目标、已定决策、关键文件、未验证项与下一步） | [`skills/handoff/SKILL.md`](./skills/handoff/SKILL.md) |
 | `web-ui-design` | 网页界面、前端页面、HTML 原型、后台仪表盘与文档站的新建/重构/微调/UI 审查：4 模式视觉定调、反 AI 味 2.0、交互与无障碍工程清单及双视口真浏览器截图验收 | [`skills/web-ui-design/SKILL.md`](./skills/web-ui-design/SKILL.md) |
