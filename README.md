@@ -33,86 +33,101 @@ agent-skills/
 | :--- | :--- | :--- |
 | `dev-workflow.md` | 编写、修改、重构或调试代码时的底线规范：贴合上下文、最小必要改动、先定根因再修 Bug、按风险分级验证（禁改断言凑绿灯）及 `git diff` 交付自查 | [`rules/dev-workflow.md`](./rules/dev-workflow.md) |
 
-> **跨工具说明**：Antigravity 可直接通过 `--with-rules` 软链到 `~/.gemini/config/rules/`；Codex / Claude Code 用户可将其正文（去掉 YAML frontmatter）合并到全局 `~/.codex/AGENTS.md` 或 `~/.claude/CLAUDE.md`。
+> **跨工具说明**：`rules/*.md` 为可选通用工程护栏，不同 Agent 的接入方式见下方「跨 Agent 与跨系统适配表」。
 
 ## 一句话让 AI Agent 自动安装（推荐）
 
-直接复制下面任一段提示词发给 **Antigravity / Codex / Claude Code** 即可自动拉取仓库、按需安装并完成环境校验：
+适用于 **macOS / Linux / Windows** 及任意支持 `SKILL.md` 的 AI Agent（Antigravity、Codex、Claude Code、Cursor、Windsurf、Copilot、OpenCode 等），复制发给你的 Agent 即可：
 
-### 1. 安装全部 Skills + Rules（首次安装 / 日常更新）
+### 1. 安装或更新全部 Skills + Rules
 
 ```text
 请从 https://github.com/imattdu/agent-skills 安装或更新全部 skills 与 rules：
 
-执行要求：
-1. 若当前工作区或已有软链已指向该仓库本地路径则复用，否则默认使用 ~/.agent-skills（不要全盘搜索）；不存在则 clone，已存在则用 git pull --ff-only 更新（若有未提交改动或不在默认分支，先暂停询问）。
-2. 阅读仓库 README.md，按文档方式以目录软链安装全部 skills 到当前 Agent 目录；遇到已存在的同名非软链目录先询问，不要直接覆盖（若本机装有其他 Agent，完成后可询问我是否同步）。
-3. 按 README.md 同步安装 rules：Antigravity 走软链；Codex / Claude Code 按 README 说明去掉 YAML frontmatter 合并到 AGENTS.md / CLAUDE.md，保留原有内容不覆盖，已有旧版区块则原地替换更新（勿重复追加）。
-4. 检查 drawio --version（若 ~/.local/bin 不在 PATH，改查 ~/.local/bin/drawio --version 并提示我配置 PATH，勿擅自修改 shell 配置文件）：
-   - 不可用时，macOS 若缺客户端先征求同意再通过 brew 安装，再按 README 配置 wrapper 并验证；
-   - 非 macOS 仅汇报缺失与安装建议，不自动安装。
-5. 完成后汇报已安装的 skills 软链路径、rules 状态与 drawio 校验结果。
+1. 仓库位置：若当前工作区或已有配置已指向该仓库则复用，否则默认使用
+   用户主目录下的 .agent-skills（不要全盘搜索）。不存在则 clone，
+   已存在则 git pull --ff-only（若有未提交改动或非默认分支先暂停询问）。
+2. 自动识别你当前的操作系统与 Agent 环境，阅读仓库 README.md 的适配表：
+   - 安装全部 skills（支持目录软链/联接则优先链接，受限环境如无权限
+     Windows 改用目录复制）；
+   - 按当前 Agent 规范接入全部 rules（需合并进全局指令文件时，保留原有
+     内容，已有旧版区块则原地替换，勿重复追加）。
+   遇到已存在的同名本地文件或非软链目录先询问，不要直接覆盖。
+3. 检测 draw.io CLI 是否可用；不可用时先说明当前系统的安装方案，
+   征得我同意后再协助安装与配置，勿擅自修改 shell 配置文件。
+4. 完成后汇报：仓库路径、已安装的 skills/rules 位置与 draw.io 检测结果。
 ```
 
-### 2. 只安装指定的 Skills / Rules（只需改顶部清单）
+### 2. 按需只安装指定的 Skills / Rules（只需改前两行）
 
-> 提示：按需增删 `skills` / `rules` 名称，不装规则可将 `rules` 改为「无」或删掉该行；不确定可选名称，直接把顶部三行替换为「请从 https://github.com/imattdu/agent-skills 先列出可选 skills 与 rules 再问我装哪些」。
+> 不确定可选名称时，可直接发给 Agent：`请先读取 https://github.com/imattdu/agent-skills 的 README，列出可选 skills 与 rules 再问我装哪些`。不装规则时删掉 `rules` 行或写 `无`。
 
 ```text
 请从 https://github.com/imattdu/agent-skills 仅安装以下内容：
 - skills：design-doc, drawio
 - rules：dev-workflow
 
-执行要求：
-1. 若当前工作区或已有软链已指向该仓库本地路径则复用，否则默认使用 ~/.agent-skills（不要全盘搜索）；不存在则 clone，已存在则用 git pull --ff-only 更新（若有未提交改动或不在默认分支，先暂停询问）。
-2. 阅读仓库 README.md，仅对上面列出的 skills 按文档方式以目录软链安装到当前 Agent 目录；遇到已存在的同名非软链目录先询问，不要直接覆盖（若本机装有其他 Agent，完成后可询问我是否同步）。
-3. 若上面指定了 rules（非空且非「无」），按 README.md 仅安装对应 rules：Antigravity 走软链；Codex / Claude Code 去掉 YAML frontmatter 合并到 AGENTS.md / CLAUDE.md，保留原有内容不覆盖，已有旧版区块则原地替换更新（勿重复追加）。
-4. 仅当本次包含 drawio 或 design-doc 时，检查 drawio --version（若 ~/.local/bin 不在 PATH，改查 ~/.local/bin/drawio --version 并提示我配置 PATH，勿擅自修改 shell 配置文件）：
-   - 不可用时，macOS 若缺客户端先征求同意再通过 brew 安装，再按 README 配置 wrapper 并验证；
-   - 非 macOS 仅汇报缺失与安装建议，不自动安装。
-5. 完成后汇报已安装的 skills 软链路径、rules 状态与校验结果。
+1. 复用已有本地仓库或 clone 到用户主目录下的 .agent-skills（勿全盘搜索）；
+   已存在则 git pull --ff-only（有未提交改动或非默认分支先暂停询问）。
+2. 自动识别当前操作系统与 Agent，阅读 README.md 仅安装上面列出的项：
+   - skills 优先目录软链/联接，不支持则自动降级为复制；
+   - rules 非空时按当前 Agent 规范接入（合并类文件保留原内容、旧区块原地替换）。
+   遇到已有同名本地文件或非软链目录先询问，不要直接覆盖。
+3. 仅当包含 drawio 或 design-doc 时检测 draw.io CLI；不可用时先说明
+   当前系统安装方案，征得同意后再协助安装配置，勿擅自修改 shell 配置。
+4. 完成后汇报安装路径与检测结果。
 ```
 
 ---
 
-## 本地命令行安装（默认软链，单一事实源）
+## 跨 Agent 与跨系统适配表
 
-默认软链到 Antigravity 全局配置目录 `~/.gemini/config/skills/`，仓库内修改实时生效：
+### 1. 常见 Agent 目录映射
 
-```bash
-./scripts/install-local.sh
-```
+| Agent | 全局 Skills 目录 | Rules 接入方式 |
+| :--- | :--- | :--- |
+| **Antigravity** | `~/.gemini/config/skills/` | `rules/*.md` 软链或复制到 `~/.gemini/config/rules/` |
+| **Codex** | `~/.codex/skills/`（或 `~/.agents/skills/`） | 去掉 YAML frontmatter 合并到 `~/.codex/AGENTS.md` |
+| **Claude Code** | `~/.claude/skills/` | 去掉 YAML frontmatter 合并到 `~/.claude/CLAUDE.md` |
+| **Cursor / Windsurf / Copilot / OpenCode 等** | 按该 Agent 约定的全局或项目 `.agents/skills/` 目录 | 去掉 YAML frontmatter 合并到对应全局/项目规则文件 |
 
-常用组合：
+### 2. 命令行安装（macOS / Linux / Windows）
 
-```bash
-# 查看仓库里有哪些可安装 Skills 与 Rules
-./scripts/install-local.sh --list
+* **macOS / Linux**（默认目录软链，仓库改完即时生效）：
+  ```bash
+  # 查看可选 Skills 与 Rules
+  ./scripts/install-local.sh --list
 
-# 一键同时软链到 Antigravity + Codex，并同步安装 Antigravity Rules
-./scripts/install-local.sh --all --with-rules
+  # 默认安装全部 Skills 到 Antigravity（~/.gemini/config/skills）
+  ./scripts/install-local.sh
 
-# 只安装指定某几个 Skill
-./scripts/install-local.sh --all --skill design-doc --skill drawio
+  # 同时软链到 Antigravity + Codex，并安装 Antigravity Rules
+  ./scripts/install-local.sh --all --with-rules
 
-# 安装到其他 Agent 目录，或改用复制模式（--copy）
-./scripts/install-local.sh --target ~/.codex/skills
-./scripts/install-local.sh --target ~/.claude/skills
-./scripts/install-local.sh --target ~/.codex/skills --copy --force
-```
+  # 按需只装指定 Skill，或指定其他目标目录 / 复制模式
+  ./scripts/install-local.sh --target ~/.claude/skills --skill design-doc --skill drawio
+  ./scripts/install-local.sh --target ~/.codex/skills --copy --force
+  ```
+* **Windows**：
+  * **PowerShell**：将 `skills\<name>` 整个目录复制到对应 Agent 的全局 skills 目录（如 `%USERPROFILE%\.codex\skills\` 或 `%USERPROFILE%\.gemini\config\skills\`）；如已开启开发者模式，也可用 `cmd /c mklink /J "<目标>" "<源目录>"` 建目录联接。
+  * **Git Bash / WSL**：可直接使用 `./scripts/install-local.sh --target <目录> --copy`。
 
-### macOS 配置 `drawio` CLI（供 `drawio` 与 `design-doc` 导出图片）
+### 3. 配置 `draw.io` CLI（供 `drawio` 与 `design-doc` 导出高清图）
 
-安装 [draw.io Desktop](https://github.com/jgraph/drawio-desktop/releases) 后，使用 wrapper 脚本加入 `PATH`（macOS Electron 应用不要直接建软链，否则会报 `Unable to find helper app`）：
+需先安装 [draw.io Desktop](https://github.com/jgraph/drawio-desktop/releases)，各系统验证与配置方式如下：
 
-```bash
-cat <<'EOF' > ~/.local/bin/drawio
-#!/usr/bin/env bash
-exec /Applications/draw.io.app/Contents/MacOS/draw.io "$@"
-EOF
-chmod +x ~/.local/bin/drawio
-drawio --version
-```
+* **macOS**：可用 `brew install --cask drawio` 安装，随后用 wrapper 脚本加入 `PATH`（**不要直接建软链**，否则 Electron 会报 `Unable to find helper app`）：
+  ```bash
+  mkdir -p ~/.local/bin
+  cat <<'EOF' > ~/.local/bin/drawio
+  #!/usr/bin/env bash
+  exec /Applications/draw.io.app/Contents/MacOS/draw.io "$@"
+  EOF
+  chmod +x ~/.local/bin/drawio
+  drawio --version
+  ```
+* **Linux**：通过官方 `.deb` / `.rpm` / AppImage / Snap 安装后，运行 `drawio --version` 验证。
+* **Windows**：可用 `winget install JGraph.Draw` 安装，命令行可执行文件为 `draw.io.exe`（默认路径通常在 `C:\Program Files\draw.io\draw.io.exe` 或 `%LOCALAPPDATA%\Programs\draw.io\draw.io.exe`），运行 `& "<路径>\draw.io.exe" --version` 验证。
 
 ## 新增与校验约定
 
