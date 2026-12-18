@@ -13,8 +13,10 @@ agent-skills/
 │   ├── drawio/              # 官方 draw.io 图表生成与导出 Skill（源自 jgraph/drawio-mcp）
 │   ├── handoff/             # 长会话与阶段交接高信噪比摘要 Skill
 │   └── web-ui-design/       # 网页界面设计定调、反 AI 味审美、工程底线与双视口真浏览器验收 Skill
-├── rules/                   # 轻量通用工程护栏规则（Antigravity Rules / Codex AGENTS.md 通用）
+├── rules/                   # 条件触发的轻量工程护栏规则（Antigravity Rules / Codex AGENTS.md 通用）
 │   └── dev-workflow.md      # 开发、调试定位根因、分级验证与交付前自查规范
+├── global/                  # 常驻全局指令模板（不放在仓库根目录，避免被误识别为本仓库项目规则）
+│   └── GEMINI.md            # 全局沟通、事实核实与对外写入前确认底线（Antigravity / Codex / Claude 通用）
 └── scripts/
     ├── install-local.sh     # 将本仓库的 skills / rules 软链或复制到本地 Agent 配置目录
     └── validate-skills.py   # 校验 Skill/Rule frontmatter、相对链接、README 同步与防泄露扫描
@@ -31,13 +33,14 @@ agent-skills/
 | `handoff` | 长会话重启或阶段切换时生成 30–60 行高信噪比交接摘要（目标、已定决策、关键文件、未验证项与下一步） | [`skills/handoff/SKILL.md`](./skills/handoff/SKILL.md) |
 | `web-ui-design` | 网页界面、前端页面、HTML 原型、后台仪表盘与文档站的新建/重构/微调/UI 审查：4 模式视觉定调、反 AI 味 2.0、交互与无障碍工程清单及双视口真浏览器截图验收 | [`skills/web-ui-design/SKILL.md`](./skills/web-ui-design/SKILL.md) |
 
-## 已收录 Rules（可选通用工程护栏）
+## 已收录 Rules 与全局指令（可选通用护栏）
 
-| Rule | 适用场景 | 入口文件 |
-| :--- | :--- | :--- |
-| `dev-workflow.md` | 编写、修改、重构或调试代码时的底线规范：贴合上下文、最小必要改动、先定根因再修 Bug、按风险分级验证（禁改断言凑绿灯）及 `git diff` 交付自查 | [`rules/dev-workflow.md`](./rules/dev-workflow.md) |
+| 文件 | 类型 | 适用场景 | 入口文件 |
+| :--- | :--- | :--- | :--- |
+| `GEMINI.md` | 常驻全局指令 | 简洁中文回复、事实核实不编造、对外写入/高危操作前先预览确认 | [`global/GEMINI.md`](./global/GEMINI.md) |
+| `dev-workflow.md` | 条件触发 Rule | 编写、修改、重构或调试代码时的底线规范：贴合上下文、最小必要改动、先定根因再修 Bug、按风险分级验证（禁改断言凑绿灯）及 `git diff` 交付自查 | [`rules/dev-workflow.md`](./rules/dev-workflow.md) |
 
-> **跨工具说明**：`rules/*.md` 为可选通用工程护栏，不同 Agent 的接入方式见下方「跨 Agent 与跨系统适配表」。
+> **跨工具说明**：`global/GEMINI.md` 与 `rules/*.md` 均为可选通用护栏，不同 Agent 的接入方式见下方「跨 Agent 与跨系统适配表」。
 
 ## 一句话让 AI Agent 自动安装（推荐）
 
@@ -54,8 +57,8 @@ agent-skills/
 2. 自动识别你当前的操作系统与 Agent 环境，阅读仓库 README.md 的适配表：
    - 安装全部 skills（支持目录软链/联接则优先链接，受限环境如无权限
      Windows 改用目录复制）；
-   - 按当前 Agent 规范接入全部 rules（需合并进全局指令文件时，保留原有
-     内容，已有旧版区块则原地替换，勿重复追加）。
+   - 按当前 Agent 规范接入全部 rules 与 global/GEMINI.md（需合并进全局指令
+     文件时，保留原有内容，已有旧版区块则原地替换，勿重复追加）。
    遇到已存在的同名本地文件或非软链目录先询问，不要直接覆盖。
 3. 检测 draw.io CLI 是否可用；不可用时先说明当前系统的安装方案，
    征得我同意后再协助安装与配置，勿擅自修改 shell 配置文件。
@@ -88,12 +91,12 @@ agent-skills/
 
 ### 1. 常见 Agent 目录映射
 
-| Agent | 全局 Skills 目录 | Rules 接入方式 |
+| Agent | 全局 Skills 目录 | 全局指令（`global/GEMINI.md`）与 Rules 接入方式 |
 | :--- | :--- | :--- |
-| **Antigravity** | `~/.gemini/config/skills/` | `rules/*.md` 软链或复制到 `~/.gemini/config/rules/` |
-| **Codex** | `~/.codex/skills/`（或 `~/.agents/skills/`） | 去掉 YAML frontmatter 合并到 `~/.codex/AGENTS.md` |
-| **Claude Code** | `~/.claude/skills/` | 去掉 YAML frontmatter 合并到 `~/.claude/CLAUDE.md` |
-| **Cursor / Windsurf / Copilot / OpenCode 等** | 按该 Agent 约定的全局或项目 `.agents/skills/` 目录 | 去掉 YAML frontmatter 合并到对应全局/项目规则文件 |
+| **Antigravity** | `~/.gemini/config/skills/` | `global/GEMINI.md` 复制/合并到 `~/.gemini/config/GEMINI.md`；`rules/*.md` 软链或复制到 `~/.gemini/config/rules/` |
+| **Codex** | `~/.codex/skills/`（或 `~/.agents/skills/`） | 将 `global/GEMINI.md` 与 `rules/*.md` 正文（去 YAML frontmatter）合并到 `~/.codex/AGENTS.md` |
+| **Claude Code** | `~/.claude/skills/` | 将 `global/GEMINI.md` 与 `rules/*.md` 正文（去 YAML frontmatter）合并到 `~/.claude/CLAUDE.md` |
+| **Cursor / Windsurf / Copilot / OpenCode 等** | 按该 Agent 约定的全局或项目 `.agents/skills/` 目录 | 将 `global/GEMINI.md` 与 `rules/*.md` 正文合并到对应全局/项目规则文件 |
 
 ### 2. 命令行安装（macOS / Linux / Windows）
 

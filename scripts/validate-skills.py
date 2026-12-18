@@ -12,6 +12,7 @@ import sys
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKILLS_DIR = REPO_ROOT / "skills"
 RULES_DIR = REPO_ROOT / "rules"
+GLOBAL_DIR = REPO_ROOT / "global"
 README_PATH = REPO_ROOT / "README.md"
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 
@@ -122,6 +123,16 @@ def main() -> int:
             check_relative_links(rule_md, errors)
             rule_names.append(rname)
 
+    # 1c. Validate optional global/*.md (plain Markdown global instructions)
+    global_names: list[str] = []
+    if GLOBAL_DIR.is_dir():
+        for global_md in sorted(GLOBAL_DIR.glob("*.md")):
+            gname = global_md.name
+            if not global_md.read_text(encoding="utf-8").strip():
+                errors.append(f"[global-empty] global/{gname} is empty")
+            check_relative_links(global_md, errors)
+            global_names.append(gname)
+
     # 2. Check README.md links & Skills/Rules table sync
     if not README_PATH.is_file():
         errors.append("[readme] README.md not found")
@@ -140,6 +151,12 @@ def main() -> int:
             errors.append(f"[readme-sync] rule '{missing}' exists under rules/ but is not linked in README.md")
         for stale in sorted(listed_rules - actual_rules):
             errors.append(f"[readme-sync] rule '{stale}' is linked in README.md but missing under rules/")
+        listed_globals = set(re.findall(r"\./global/([A-Za-z0-9_.-]+\.md)", readme_text))
+        actual_globals = set(global_names)
+        for missing in sorted(actual_globals - listed_globals):
+            errors.append(f"[readme-sync] global '{missing}' exists under global/ but is not linked in README.md")
+        for stale in sorted(listed_globals - actual_globals):
+            errors.append(f"[readme-sync] global '{stale}' is linked in README.md but missing under global/")
 
     # 3. Check shell scripts are executable and pass `bash -n`
     if SCRIPTS_DIR.is_dir():
@@ -176,7 +193,8 @@ def main() -> int:
 
     print(
         f"Validation PASSED: {len(skill_names)} skill(s) ({', '.join(skill_names)}), "
-        f"{len(rule_names)} rule(s) ({', '.join(rule_names) or 'none'})."
+        f"{len(rule_names)} rule(s) ({', '.join(rule_names) or 'none'}), "
+        f"{len(global_names)} global(s) ({', '.join(global_names) or 'none'})."
     )
     return 0
 
