@@ -9,6 +9,7 @@ agent-skills/
 ├── skills/                  # 存放所有可复用 Skills（每个子目录独立成 Skill）
 │   ├── agents-md/           # 项目 AGENTS.md / CLAUDE.md 生成、瘦身与踩坑沉淀 Skill
 │   ├── api-doc/             # 后端 API 接口文档、源码提取、契约评审与 OpenAPI 3.1 导出 Skill
+│   ├── code-review/         # 独立只读子 Agent + 高危 Codex 跨模型复审的代码审查 Skill
 │   ├── design-doc/          # 面向团队评审的技术设计方案 / RFC 全流程 Skill（联动 drawio 出图）
 │   ├── drawio/              # 官方 draw.io 图表生成与导出 Skill（源自 jgraph/drawio-mcp）
 │   ├── handoff/             # 长会话与阶段交接高信噪比摘要 Skill
@@ -28,6 +29,7 @@ agent-skills/
 | :--- | :--- | :--- |
 | `agents-md` | 为项目创建、瘦身更新或补录踩坑到根目录/子目录 `AGENTS.md`（及 `CLAUDE.md`）：最多 3 章节、目标 30–80 行，只留实测命令、环境红线、测试/架构 Gotchas 与条件指针 | [`skills/agents-md/SKILL.md`](./skills/agents-md/SKILL.md) |
 | `api-doc` | 后端 API 接口文档的源码逆向提取、前后端联调契约编写、破坏性变更与接口评审，以及按需导出 OpenAPI 3.1 | [`skills/api-doc/SKILL.md`](./skills/api-doc/SKILL.md) |
+| `code-review` | 通过全新只读子 Agent 隔离实现上下文，对代码改动/分支 diff 做分级审查（`P0/P1/P2`），高危或按需叠加本机 Codex CLI 跨模型复审并支持最多 2 轮修复闭环 | [`skills/code-review/SKILL.md`](./skills/code-review/SKILL.md) |
 | `design-doc` | 面向研发团队评审的 S / M / L 三档设计方案与 RFC 全流程：第一屏亮改前/改后与核心设计、联动 `drawio` 出图自检、分级预审及评审意见反盲从消化 | [`skills/design-doc/SKILL.md`](./skills/design-doc/SKILL.md) |
 | `drawio` | 生成原生 `.drawio` 图表（Mermaid 转换 / XML + ELK 自动排版），支持导出内嵌可编辑源码的 PNG / SVG / PDF 或浏览器预览链接（上游：[jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp)，Apache-2.0） | [`skills/drawio/SKILL.md`](./skills/drawio/SKILL.md) |
 | `handoff` | 长会话重启或阶段切换时生成 30–60 行高信噪比交接摘要（目标、已定决策、关键文件、未验证项与下一步） | [`skills/handoff/SKILL.md`](./skills/handoff/SKILL.md) |
@@ -38,7 +40,7 @@ agent-skills/
 | 文件 | 类型 | 适用场景 | 入口文件 |
 | :--- | :--- | :--- | :--- |
 | `GEMINI.md` | 常驻全局指令 | 简洁中文回复、事实核实不编造、对外写入/高危操作前先预览确认 | [`global/GEMINI.md`](./global/GEMINI.md) |
-| `dev-workflow.md` | 条件触发 Rule | 编写、修改、重构或调试代码时的底线规范：贴合上下文、最小必要改动、先定根因再修 Bug、按风险分级验证（禁改断言凑绿灯）及 `git diff` 交付自查 | [`rules/dev-workflow.md`](./rules/dev-workflow.md) |
+| `dev-workflow.md` | 条件触发 Rule | 编写、修改、重构或调试代码时的底线规范：贴合上下文、最小必要改动、先定根因再修 Bug、按风险分级验证（禁改断言凑绿灯）、`git diff` 交付自查及中大型改动联动 `code-review` 独立复审 | [`rules/dev-workflow.md`](./rules/dev-workflow.md) |
 
 > **跨工具说明**：`global/GEMINI.md` 与 `rules/*.md` 均为可选通用护栏，不同 Agent 的接入方式见下方「跨 Agent 与跨系统适配表」。
 
