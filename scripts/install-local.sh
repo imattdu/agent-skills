@@ -4,6 +4,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILLS_SRC="${REPO_ROOT}/skills"
 RULES_SRC="${REPO_ROOT}/rules"
+GLOBAL_SRC="${REPO_ROOT}/global"
 TARGETS=()
 SELECTED_SKILLS=()
 MODE="symlink"
@@ -11,6 +12,8 @@ FORCE=0
 LIST_ONLY=0
 WITH_RULES=0
 RULES_TARGET="${HOME}/.gemini/config/rules"
+WITH_GLOBAL=0
+GLOBAL_TARGET="${HOME}/.gemini/config"
 
 usage() {
   cat <<'EOF'
@@ -20,22 +23,34 @@ Installs skills under ./skills/<name> (containing SKILL.md) into one or more
 local agent skills directories (default: ~/.gemini/config/skills via symlink).
 
 Options:
-  --skill <name>       Install only the specified skill (repeatable; default: all)
-  --list               List available skills (and rules) in this repository and exit
-  --target <dir>       Destination skills directory (repeatable; e.g. ~/.codex/skills)
-  --all                Install skills into both Antigravity (~/.gemini/config/skills)
-                       and Codex (~/.codex/skills)
-  --with-rules         Also install ./rules/*.md into ~/.gemini/config/rules
-  --rules-target <dir> Custom destination directory for --with-rules
-  --copy               Copy files/directories instead of symlinking
-  --force              Replace existing non-symlink targets (backs up with .bak)
-  -h, --help           Show this help message
+  --skill <name>        Install only the specified skill (repeatable; default: all)
+  --list                List available skills, rules, and global instructions and exit
+  --target <dir>        Destination skills directory (repeatable; e.g. ~/.codex/skills)
+  --all                 Install skills into both Antigravity (~/.gemini/config/skills)
+                        and Codex (~/.codex/skills)
+  --with-rules          Also install ./rules/*.md into ~/.gemini/config/rules
+  --rules-target <dir>  Custom destination directory for --with-rules
+  --with-global         Also install ./global/*.md (e.g. GEMINI.md) into ~/.gemini/config
+                        (skips existing non-symlink files unless --force is set)
+  --global-target <dir> Custom destination directory for --with-global
+  --copy                Copy files/directories instead of symlinking
+  --force               Replace existing non-symlink targets (backs up with .bak in symlink mode)
+  -h, --help            Show this help message
 EOF
+}
+
+require_arg() {
+  if [[ $# -lt 2 || -z "$2" || "$2" == -* ]]; then
+    echo "Error: option '$1' requires a value." >&2
+    usage >&2
+    exit 1
+  fi
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --skill)
+      require_arg "$@"
       SELECTED_SKILLS+=("$2")
       shift 2
       ;;
@@ -44,6 +59,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --target)
+      require_arg "$@"
       TARGETS+=("$2")
       shift 2
       ;;
@@ -56,8 +72,19 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --rules-target)
+      require_arg "$@"
       WITH_RULES=1
       RULES_TARGET="$2"
+      shift 2
+      ;;
+    --with-global)
+      WITH_GLOBAL=1
+      shift
+      ;;
+    --global-target)
+      require_arg "$@"
+      WITH_GLOBAL=1
+      GLOBAL_TARGET="$2"
       shift 2
       ;;
     --copy)
@@ -95,12 +122,24 @@ list_available_rules() {
   done
 }
 
+list_available_globals() {
+  [[ -d "${GLOBAL_SRC}" ]] || return 0
+  for global_file in "${GLOBAL_SRC}"/*.md; do
+    [[ -f "${global_file}" ]] || continue
+    basename "${global_file}"
+  done
+}
+
 if [[ "${LIST_ONLY}" -eq 1 ]]; then
   echo "Skills:"
   list_available_skills | sed 's/^/  - /'
   if [[ -d "${RULES_SRC}" ]]; then
     echo "Rules:"
     list_available_rules | sed 's/^/  - /'
+  fi
+  if [[ -d "${GLOBAL_SRC}" ]]; then
+    echo "Global:"
+    list_available_globals | sed 's/^/  - /'
   fi
   exit 0
 fi
@@ -206,10 +245,29 @@ install_rules() {
   echo "Done (${MODE}). Processed ${count} rule(s) into ${RULES_TARGET}."
 }
 
+install_globals() {
+  [[ -d "${GLOBAL_SRC}" ]] || return 0
+  mkdir -p "${GLOBAL_TARGET}"
+  local count=0
+  for global_file in "${GLOBAL_SRC}"/*.md; do
+    [[ -f "${global_file}" ]] || continue
+    local global_name
+    global_name="$(basename "${global_file}")"
+    if install_item "${global_file}" "${GLOBAL_TARGET}/${global_name}" "global:${global_name}"; then
+      count=$((count + 1))
+    fi
+  done
+  echo "Done (${MODE}). Processed ${count} global instruction file(s) into ${GLOBAL_TARGET}."
+}
+
 for t in "${TARGETS[@]}"; do
   install_into_target "${t}"
 done
 
 if [[ "${WITH_RULES}" -eq 1 ]]; then
   install_rules
+fi
+
+if [[ "${WITH_GLOBAL}" -eq 1 ]]; then
+  install_globals
 fi

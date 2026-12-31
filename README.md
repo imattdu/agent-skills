@@ -1,6 +1,14 @@
 # agent-skills
 
-个人沉淀的 AI Agent Skills 仓库，遵循通用 Agent Skills 目录规范（`skills/<skill-name>/SKILL.md`），兼容 Antigravity、Claude Code、Cursor、Codex 等支持 `SKILL.md` 的工具。
+个人沉淀的 AI Agent Skills 与工程规则仓库，遵循通用 Agent Skills 目录规范（`skills/<skill-name>/SKILL.md`），兼容 Antigravity、Claude Code、Cursor、Codex 等支持 `SKILL.md` 的工具。
+
+## 日常协作流（默认零记忆负担）
+
+接入后日常无需背命令，直接用大白话提需求即可，规则与 Skills 会按阶段自动串联：
+
+- **接需求与对齐**：`dev-workflow` 自动分流——小改动直接动手；模糊需求先查代码再出 2–4 个选择题收敛，给 5–10 行极简方案确认（仅跨团队评审或架构级改动转 `design-doc` + `drawio`）。
+- **编码与专项**：前端界面走 `web-ui-design`、后端接口契约走 `api-doc`，改完按风险分级静态+动态验证。
+- **把关与沉淀**：中大型改动自动触发 `code-review` 独立只读审查；踩到非显性暗坑时顺手提醒补录 `agents-md`；长会话或跨阶段切换用 `handoff` 交接。
 
 ## 目录结构
 
@@ -15,12 +23,12 @@ agent-skills/
 │   ├── handoff/             # 长会话与阶段交接高信噪比摘要 Skill
 │   └── web-ui-design/       # 网页界面设计定调、反 AI 味审美、工程底线与双视口真浏览器验收 Skill
 ├── rules/                   # 条件触发的轻量工程护栏规则（Antigravity Rules / Codex AGENTS.md 通用）
-│   └── dev-workflow.md      # 开发、调试定位根因、分级验证与交付前自查规范
+│   └── dev-workflow.md      # 需求分级对齐、开发调试、分级验证、交付自查与 code-review/agents-md 联动规范
 ├── global/                  # 常驻全局指令模板（不放在仓库根目录，避免被误识别为本仓库项目规则）
 │   └── GEMINI.md            # 全局沟通、事实核实与对外写入前确认底线（Antigravity / Codex / Claude 通用）
 └── scripts/
-    ├── install-local.sh     # 将本仓库的 skills / rules 软链或复制到本地 Agent 配置目录
-    └── validate-skills.py   # 校验 Skill/Rule frontmatter、相对链接、README 同步与防泄露扫描
+    ├── install-local.sh     # 将本仓库的 skills / rules / global 软链或复制到本地 Agent 配置目录
+    └── validate-skills.py   # 校验 frontmatter、相对链接、README 同步、篇幅体积与防泄露扫描
 ```
 
 ## 已收录 Skills
@@ -29,7 +37,7 @@ agent-skills/
 | :--- | :--- | :--- |
 | `agents-md` | 为项目创建、瘦身更新或补录踩坑到根目录/子目录 `AGENTS.md`（及 `CLAUDE.md`）：最多 3 章节、目标 30–80 行，只留实测命令、环境红线、测试/架构 Gotchas 与条件指针 | [`skills/agents-md/SKILL.md`](./skills/agents-md/SKILL.md) |
 | `api-doc` | 后端 API 接口文档的源码逆向提取、前后端联调契约编写、破坏性变更与接口评审，以及按需导出 OpenAPI 3.1 | [`skills/api-doc/SKILL.md`](./skills/api-doc/SKILL.md) |
-| `code-review` | 通过全新只读子 Agent 隔离实现上下文，对代码改动/分支 diff 做分级审查（`P0/P1/P2`），高危或按需叠加本机 Codex CLI 跨模型复审并支持最多 2 轮修复闭环 | [`skills/code-review/SKILL.md`](./skills/code-review/SKILL.md) |
+| `code-review` | 通过全新只读子 Agent 隔离实现上下文，对代码改动/分支 diff 做分级审查（`P0/P1/P2`）；本机已装 Codex CLI 时，高危或按需叠加跨模型复审并支持最多 2 轮修复闭环 | [`skills/code-review/SKILL.md`](./skills/code-review/SKILL.md) |
 | `design-doc` | 面向研发团队评审的 S / M / L 三档设计方案与 RFC 全流程：第一屏亮改前/改后与核心设计、联动 `drawio` 出图自检、分级预审及评审意见反盲从消化 | [`skills/design-doc/SKILL.md`](./skills/design-doc/SKILL.md) |
 | `drawio` | 生成原生 `.drawio` 图表（Mermaid 转换 / XML + ELK 自动排版），支持导出内嵌可编辑源码的 PNG / SVG / PDF 或浏览器预览链接（上游：[jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp)，Apache-2.0） | [`skills/drawio/SKILL.md`](./skills/drawio/SKILL.md) |
 | `handoff` | 长会话重启或阶段切换时生成 30–60 行高信噪比交接摘要（目标、已定决策、关键文件、未验证项与下一步） | [`skills/handoff/SKILL.md`](./skills/handoff/SKILL.md) |
@@ -40,7 +48,7 @@ agent-skills/
 | 文件 | 类型 | 适用场景 | 入口文件 |
 | :--- | :--- | :--- | :--- |
 | `GEMINI.md` | 常驻全局指令 | 简洁中文回复、事实核实不编造、对外写入/高危操作前先预览确认 | [`global/GEMINI.md`](./global/GEMINI.md) |
-| `dev-workflow.md` | 条件触发 Rule | 编写、修改、重构或调试代码时的底线规范：贴合上下文、最小必要改动、先定根因再修 Bug、按风险分级验证（禁改断言凑绿灯）、`git diff` 交付自查及中大型改动联动 `code-review` 独立复审 | [`rules/dev-workflow.md`](./rules/dev-workflow.md) |
+| `dev-workflow.md` | 条件触发 Rule | 提出开发需求或编写/修改/调试代码时的默认流：小改动直做、模糊需求先查后问（选择题收敛 + 极简方案确认，复杂架构转 `design-doc`）、先定根因、分级验证（禁改断言）、`git diff` 自查、暗坑提醒补录 `agents-md` 及中大型改动自动 `code-review` | [`rules/dev-workflow.md`](./rules/dev-workflow.md) |
 
 > **跨工具说明**：`global/GEMINI.md` 与 `rules/*.md` 均为可选通用护栏，不同 Agent 的接入方式见下方「跨 Agent 与跨系统适配表」。
 
@@ -104,14 +112,15 @@ agent-skills/
 
 * **macOS / Linux**（默认目录软链，仓库改完即时生效）：
   ```bash
-  # 查看可选 Skills 与 Rules
+  # 查看可选 Skills、Rules 与 Global 指令
   ./scripts/install-local.sh --list
 
   # 默认安装全部 Skills 到 Antigravity（~/.gemini/config/skills）
   ./scripts/install-local.sh
 
-  # 同时软链到 Antigravity + Codex，并安装 Antigravity Rules
+  # 同时软链到 Antigravity + Codex，并安装 Rules（加 --with-global 可一并同步 GEMINI.md，已有本地文件默认跳过）
   ./scripts/install-local.sh --all --with-rules
+  ./scripts/install-local.sh --all --with-rules --with-global
 
   # 按需只装指定 Skill，或指定其他目标目录 / 复制模式
   ./scripts/install-local.sh --target ~/.claude/skills --skill design-doc --skill drawio
@@ -141,11 +150,12 @@ agent-skills/
 ## 新增与校验约定
 
 1. 在 `skills/<skill-name>/` 下创建小写连字符命名的目录及 `SKILL.md`（必须包含 `name`、`description` 的 YAML frontmatter）。
-2. 主 `SKILL.md` 保持精炼高密度，长模板、审稿清单或风格规范放进同级 `references/` 并用相对路径引用。
-3. 新增或修改后运行校验脚本并同步软链：
+2. 主 `SKILL.md` 保持精炼高密度（自研建议 ≤ 150 行），长模板、审稿清单或风格规范放进同级 `references/` 并用相对路径引用；`rules/*.md` 与 `global/*.md` 单文件不可超过 24 KB。
+3. 新增或修改后运行校验脚本（覆盖 frontmatter、相对链接、README 同步、篇幅体积与防泄露扫描）并同步软链：
    ```bash
    python3 scripts/validate-skills.py
-   ./scripts/install-local.sh --all
+   ./scripts/install-local.sh --all --with-rules
+   # 如修改了 global/GEMINI.md 且本地未建软链，可加 --with-global（已有本地文件需确认后再用 --force）
    ```
 
 ## License

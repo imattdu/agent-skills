@@ -28,6 +28,12 @@ LEAK_ALLOWLIST: dict[str, tuple[str, ...]] = {
     "skills/drawio/SKILL.md": ("/mnt/c/Users/$WIN_USER",),
 }
 
+# Size & length guardrails
+RULE_MAX_BYTES = 24_000  # Antigravity per-file rule truncation cap
+RULE_WARN_LINES = 80
+GLOBAL_WARN_LINES = 40
+SKILL_WARN_LINES = 150
+
 
 def parse_frontmatter(text: str) -> dict[str, str] | None:
     match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
@@ -59,8 +65,21 @@ def check_relative_links(md_path: pathlib.Path, errors: list[str]) -> None:
     # Strip fenced code blocks and inline code spans to avoid example placeholder links
     text_no_code = re.sub(r"```.*?```", "", text, flags=re.S)
     text_no_code = re.sub(r"`[^`\n]+`", "", text_no_code)
-    for target in re.findall(r"\[[^\]]+\]\((\./[^)#]+)", text_no_code):
-        resolved = (md_path.parent / target).resolve()
+    for raw_target in re.findall(r"\[[^\]]+\]\(([^)\n]+)\)", text_no_code):
+        target = raw_target.strip()
+        target = re.split(r"\s+[\"\']", target, maxsplit=1)[0].strip()
+        if target.startswith("<") and target.endswith(">"):
+            target = target[1:-1].strip()
+        if not target or target.startswith("#"):
+            continue
+        if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target):
+            continue
+        if "<" in target or ">" in target:
+            continue
+        target_path = target.split("#", 1)[0].split("?", 1)[0].strip()
+        if not target_path:
+            continue
+        resolved = (md_path.parent / target_path).resolve()
         if not resolved.exists():
             rel = md_path.relative_to(REPO_ROOT)
             errors.append(f"[broken-link] {rel}: target '{target}' does not exist")
@@ -68,6 +87,7 @@ def check_relative_links(md_path: pathlib.Path, errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
+    warnings: list[str] = []
     skill_names: list[str] = []
 
     if not SKILLS_DIR.is_dir():
@@ -99,6 +119,13 @@ def main() -> int:
             if not fm.get("description"):
                 errors.append(f"[frontmatter] skills/{name}/SKILL.md missing non-empty description")
 
+        if not (entry / "UPSTREAM.md").is_file():
+            line_count = len(text.splitlines())
+            if line_count > SKILL_WARN_LINES:
+                warnings.append(
+                    f"[length] skills/{name}/SKILL.md has {line_count} lines (soft cap {SKILL_WARN_LINES}); consider moving details into references/"
+                )
+
         check_relative_links(skill_md, errors)
         refs_dir = entry / "references"
         if refs_dir.is_dir():
@@ -112,7 +139,18 @@ def main() -> int:
     if RULES_DIR.is_dir():
         for rule_md in sorted(RULES_DIR.glob("*.md")):
             rname = rule_md.name
-            fm = parse_frontmatter(rule_md.read_text(encoding="utf-8"))
+            rule_bytes = rule_md.read_bytes()
+            rule_text = rule_bytes.decode("utf-8")
+            if len(rule_bytes) > RULE_MAX_BYTES:
+                errors.append(
+                    f"[size-limit] rules/{rname} is {len(rule_bytes)} bytes (exceeds {RULE_MAX_BYTES}-byte cap)"
+                )
+            line_count = len(rule_text.splitlines())
+            if line_count > RULE_WARN_LINES:
+                warnings.append(
+                    f"[length] rules/{rname} has {line_count} lines (soft cap {RULE_WARN_LINES})"
+                )
+            fm = parse_frontmatter(rule_text)
             if fm is None:
                 errors.append(f"[frontmatter] rules/{rname} missing YAML frontmatter")
             else:
@@ -128,8 +166,19 @@ def main() -> int:
     if GLOBAL_DIR.is_dir():
         for global_md in sorted(GLOBAL_DIR.glob("*.md")):
             gname = global_md.name
-            if not global_md.read_text(encoding="utf-8").strip():
+            global_bytes = global_md.read_bytes()
+            global_text = global_bytes.decode("utf-8")
+            if not global_text.strip():
                 errors.append(f"[global-empty] global/{gname} is empty")
+            if len(global_bytes) > RULE_MAX_BYTES:
+                errors.append(
+                    f"[size-limit] global/{gname} is {len(global_bytes)} bytes (exceeds {RULE_MAX_BYTES}-byte cap)"
+                )
+            line_count = len(global_text.splitlines())
+            if line_count > GLOBAL_WARN_LINES:
+                warnings.append(
+                    f"[length] global/{gname} has {line_count} lines (soft cap {GLOBAL_WARN_LINES})"
+                )
             check_relative_links(global_md, errors)
             global_names.append(gname)
 
@@ -184,6 +233,11 @@ def main() -> int:
             for label, pattern in LEAK_PATTERNS:
                 if pattern.search(line):
                     errors.append(f"[leak:{label}] {rel_str}:{lineno}: {line.strip()[:80]}")
+
+    if warnings:
+        print(f"Warnings ({len(warnings)}):", file=sys.stderr)
+        for warn in warnings:
+            print(f"  - {warn}", file=sys.stderr)
 
     if errors:
         print(f"Validation FAILED ({len(errors)} issue(s)):", file=sys.stderr)
